@@ -356,7 +356,7 @@ main{display:block}
 /* ---------- motion: reveals, rise, cursor, glare ---------- */
 .rise{opacity:0; transform:translateY(16px); animation:rise .9s var(--ease-lux) forwards}
 .r2{animation-delay:.1s}.r3{animation-delay:.2s}.r4{animation-delay:.3s}.r5{animation-delay:.4s}
-.fx-reveal{opacity:0; transform:translateY(26px); filter:blur(7px); transition:opacity .9s var(--ease-lux), transform .9s var(--ease-lux), filter .9s var(--ease-lux); will-change:opacity,transform,filter}
+.fx-reveal{opacity:0; transform:translateY(42px) scale(.985); filter:blur(9px); transition:opacity 1s var(--ease-lux), transform 1.05s var(--ease-lux), filter 1s var(--ease-lux); will-change:opacity,transform,filter}
 .fx-reveal.fx-in{opacity:1; transform:none; filter:blur(0)}
 /* neutralise any leftover old-motion artefacts (hero word-split, intro curtain, progress bar) */
 #fc-intro, .scroll-progress{display:none !important}
@@ -384,6 +384,20 @@ main{display:block}
   .fc-cursor.is-link .ring .cl{opacity:1}
   .fc-cursor.is-hidden{opacity:0}
 }
+
+/* ---------- DSO-style edge blur fades (top + bottom): content frosts progressively under the nav and above the fold-out ---------- */
+.edgefade{position:fixed; left:0; right:0; z-index:800; pointer-events:none; height:clamp(84px,11vh,124px)}
+.edgefade.top{top:0; -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px);
+  -webkit-mask-image:linear-gradient(#000 0%,#000 22%,rgba(0,0,0,.5) 58%,transparent 100%);
+          mask-image:linear-gradient(#000 0%,#000 22%,rgba(0,0,0,.5) 58%,transparent 100%)}
+.edgefade.top::after{content:""; position:absolute; inset:0; -webkit-backdrop-filter:blur(7px); backdrop-filter:blur(7px);
+  -webkit-mask-image:linear-gradient(#000 30%,transparent 100%); mask-image:linear-gradient(#000 30%,transparent 100%)}
+.edgefade.bot{bottom:0; height:clamp(72px,10vh,116px); -webkit-backdrop-filter:blur(15px); backdrop-filter:blur(15px);
+  -webkit-mask-image:linear-gradient(transparent 0%,rgba(0,0,0,.5) 42%,#000 78%,#000 100%);
+          mask-image:linear-gradient(transparent 0%,rgba(0,0,0,.5) 42%,#000 78%,#000 100%)}
+.edgefade.bot::after{content:""; position:absolute; inset:0; -webkit-backdrop-filter:blur(7px); backdrop-filter:blur(7px);
+  -webkit-mask-image:linear-gradient(transparent 70%,#000 100%); mask-image:linear-gradient(transparent 70%,#000 100%)}
+@media (prefers-reduced-motion:reduce){ .edgefade{display:none} }
 
 /* ---------- SVG internals (preserved) ---------- */
 .court-frame{border:1px solid var(--court-line); background:linear-gradient(160deg,var(--court-panel),#0b160f); padding:1.6rem; position:relative; border-radius:2px}
@@ -1011,36 +1025,81 @@ main{display:block}
 <!-- ===== interactions: magnetic CTAs + image parallax ===== -->
 <script>
 (function(){
-  if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // DSO-style edge blur fades (top + bottom) — always on, pure CSS does the blur
+  try{ ['top','bot'].forEach(function(k){ var d=document.createElement('div'); d.className='edgefade '+k; d.setAttribute('aria-hidden','true'); document.body.appendChild(d); }); }catch(e){}
+
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce) return;
   var fine = !window.matchMedia || matchMedia('(hover:hover) and (pointer:fine)').matches;
-  // magnetic buttons / badges (desktop only)
+
+  // magnetic buttons / badges (desktop only), expo-out to match the brand easing
   if(fine){
     document.querySelectorAll('.btn-primary,.badge,.city-badge').forEach(function(b){
-      b.style.transition='transform .3s cubic-bezier(.2,.7,.2,1)';
+      b.style.transition='transform .5s cubic-bezier(.16,1,.3,1)';
       b.addEventListener('mousemove',function(e){
         var r=b.getBoundingClientRect();
         var x=(e.clientX-r.left-r.width/2), y=(e.clientY-r.top-r.height/2);
-        b.style.transform='translate('+(x*0.25).toFixed(1)+'px,'+(y*0.4).toFixed(1)+'px)';
+        b.style.transform='translate('+(x*0.3).toFixed(1)+'px,'+(y*0.5).toFixed(1)+'px)';
       });
       b.addEventListener('mouseleave',function(){ b.style.transform=''; });
     });
   }
-  // subtle parallax on section images (native scroll, no hijack)
-  var figs=[].slice.call(document.querySelectorAll('.photo-trio figure,.gallery figure,.photo-band'));
-  var imgs=figs.map(function(f){ var i=f.querySelector('img'); if(i){ f.style.overflow='hidden'; i.style.willChange='transform'; i.style.transform='scale(1.14)'; } return i; }).filter(Boolean);
-  var ticking=false;
-  function px(){
-    var vh=window.innerHeight||0;
-    imgs.forEach(function(img){
-      var r=img.getBoundingClientRect();
-      if(r.bottom<-80||r.top>vh+80) return;
-      var prog=((r.top+r.height/2)-vh/2)/vh;
-      img.style.transform='scale(1.14) translateY('+(prog*-24).toFixed(1)+'px)';
+
+  // ---- parallax engine (native scroll, rAF-throttled) ----
+  var items=[];
+  function add(sel, speed, scale, wrapOverflow){
+    [].slice.call(document.querySelectorAll(sel)).forEach(function(el){
+      if(wrapOverflow){ var p=el.parentElement; if(p) p.style.overflow='hidden'; }
+      el.style.willChange='transform';
+      items.push({el:el, speed:speed, scale:scale||1});
     });
-    ticking=false;
   }
-  function onScroll(){ if(!ticking){ requestAnimationFrame(px); ticking=true; } }
-  px(); window.addEventListener('scroll',onScroll,{passive:true}); window.addEventListener('resize',onScroll);
+  // full-bleed images: bigger scale headroom -> stronger drift
+  add('.hero-video .vb-img', 0.20, 1.26, false);
+  add('.photo-band img',     0.20, 1.28, false);
+  add('.se-media',           0.20, 1.30, false);
+  add('.img-band img',       0.20, 1.28, false);  // about
+  add('.evt-bg',             0.16, 1.14, false);  // event hero (subpages)
+  add('.vb-img',             0.16, 1.22, false);  // any video-band poster
+  // framed images (overflow clipped): gentler so edges never show
+  add('.photo-trio figure img', 0.11, 1.30, true);
+  add('.gallery figure img',    0.11, 1.30, true);
+  add('.exp-grid figure img',   0.11, 1.30, true);
+  add('.venue-grid figure img', 0.10, 1.26, true);
+  add('.city img',              0.09, 1.20, false);
+  // light structural drift (no scale)
+  add('.court-frame', 0.10, 0, false);
+  add('.hero-aurora', 0.05, 0, false);
+
+  // hero copy drifts up + fades as you scroll past the fold (cinematic scroll-out)
+  var heroCopy=document.querySelector('.hero-copy');
+  var vh=innerHeight, ticking=false;
+  function update(){
+    ticking=false; var vc=vh/2;
+    if(heroCopy){
+      var p=Math.min(1, Math.max(0, (window.pageYOffset||0)/(vh*0.85)));
+      heroCopy.style.transform='translate3d(0,'+(p*-90).toFixed(1)+'px,0)';
+      heroCopy.style.opacity=(1 - p*0.92).toFixed(3);
+    }
+    for(var i=0;i<items.length;i++){
+      var it=items[i], r=it.el.getBoundingClientRect();
+      if(r.bottom < -160 || r.top > vh+160) continue;
+      var off=(r.top + r.height/2) - vc;
+      var ty = -off * it.speed;
+      if(it.scale>1){
+        // never translate past the scaled overflow -> no edge reveal
+        var maxShift=(it.scale-1)*r.height*0.5*0.85;
+        if(ty>maxShift) ty=maxShift; else if(ty<-maxShift) ty=-maxShift;
+        it.el.style.transform='translate3d(0,'+ty.toFixed(1)+'px,0) scale('+it.scale+')';
+      } else {
+        it.el.style.transform='translate3d(0,'+ty.toFixed(1)+'px,0)';
+      }
+    }
+  }
+  function onScroll(){ if(!ticking){ ticking=true; requestAnimationFrame(update); } }
+  addEventListener('scroll', onScroll, {passive:true});
+  addEventListener('resize', function(){ vh=innerHeight; onScroll(); }, {passive:true});
+  update();
 })();
 </script>
 <script>(function(){var h=document.querySelector(".site-head");if(!h)return;function s(){h.classList.toggle("scrolled",window.scrollY>24);}s();addEventListener("scroll",s,{passive:true});})();</script>
