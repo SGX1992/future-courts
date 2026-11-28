@@ -163,7 +163,7 @@ main{display:block}
 /* ---------- hero ---------- */
 .hero{position:relative; min-height:100svh; display:flex; align-items:center;
   padding-top:96px; padding-bottom:clamp(3rem,7vw,6rem); overflow:hidden}
-.hero-video{position:absolute; inset:0; z-index:0; overflow:hidden}
+.hero-video{position:absolute; inset:0; z-index:0; overflow:hidden; transform:scaleX(-1)}
 .hero-video .vb-img{width:100%; height:100%; object-fit:cover; object-position:center 40%;
   transform:scale(1.06); filter:saturate(.62) contrast(1.03) brightness(.4)}
 .hero::after{content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
@@ -311,8 +311,15 @@ main{display:block}
 
 .founder-feature{display:grid; grid-template-columns:.8fr 1.2fr; gap:clamp(1.6rem,3.5vw,2.8rem);
   align-items:center; margin-top:clamp(2.4rem,5vw,3.6rem); padding-top:clamp(2.4rem,5vw,3.6rem); border-top:1px solid var(--court-line)}
-.founder-portrait{overflow:hidden; border-radius:6px; aspect-ratio:4/5; background:var(--court-card)}
-.founder-portrait img{width:100%; height:100%; object-fit:cover; object-position:center 20%; filter:grayscale(1) contrast(1.04) brightness(.92)}
+.founder-portrait{overflow:visible; aspect-ratio:4/5; background:transparent}
+.founder-portrait img{width:100%; height:100%; object-fit:cover; object-position:center 20%;
+  filter:grayscale(1) contrast(1.06) brightness(1);
+  /* drop the black studio background into the dark ground */
+  mix-blend-mode:lighten;
+  /* fade left / right / bottom so the portrait melts into the page; keep the top */
+  -webkit-mask-image:linear-gradient(to right, transparent 0%, #000 15%, #000 85%, transparent 100%), linear-gradient(to bottom, #000 0%, #000 56%, transparent 100%);
+          mask-image:linear-gradient(to right, transparent 0%, #000 15%, #000 85%, transparent 100%), linear-gradient(to bottom, #000 0%, #000 56%, transparent 100%);
+  -webkit-mask-composite:source-in; mask-composite:intersect}
 .ff-role{font-size:.68rem; letter-spacing:.22em; text-transform:uppercase; color:var(--label); margin:0 0 .8rem}
 .founder-story h3{font-size:clamp(1.6rem,2.8vw,2.3rem); letter-spacing:-.04em; margin-bottom:1rem}
 .ff-lede{font-size:clamp(1.3rem,2.1vw,1.6rem); line-height:1.44; color:var(--chalk-dim); margin:0 0 1.2rem}
