@@ -109,13 +109,17 @@ main{display:block}
 }
 
 /* ---------- header / nav ---------- */
-.site-head{position:fixed; top:0; left:0; right:0; z-index:900;
-  transition:background .5s var(--ease-lux), border-color .5s ease, backdrop-filter .5s ease, box-shadow .5s ease;
-  border-bottom:1px solid transparent}
-.site-head.scrolled{background:rgba(10,14,11,.72); backdrop-filter:blur(18px) saturate(1.3);
-  border-bottom-color:var(--court-line); box-shadow:0 14px 40px -26px rgba(0,0,0,.85)}
-.head-inner{display:flex; align-items:center; justify-content:space-between; height:74px; transition:height .55s var(--ease-lux)}
-.site-head.scrolled .head-inner{height:56px}
+.site-head{position:fixed; top:0; left:0; right:0; z-index:900}
+.head-inner{position:relative; display:flex; align-items:center; justify-content:space-between; height:76px; transition:height .55s var(--ease-lux)}
+.site-head.scrolled .head-inner{height:64px}
+/* floating frosted island on scroll — no divider line */
+.head-inner::before{content:""; position:absolute; z-index:-1; pointer-events:none;
+  top:8px; bottom:8px; left:clamp(.4rem,1.4vw,1rem); right:clamp(.4rem,1.4vw,1rem);
+  border-radius:16px; border:1px solid transparent;
+  transition:background .5s var(--ease-lux), border-color .5s ease, box-shadow .5s ease, -webkit-backdrop-filter .5s ease, backdrop-filter .5s ease}
+.site-head.scrolled .head-inner::before{background:rgba(10,14,11,.7);
+  -webkit-backdrop-filter:blur(20px) saturate(1.3); backdrop-filter:blur(20px) saturate(1.3);
+  border-color:var(--court-line); box-shadow:0 20px 50px -28px rgba(0,0,0,.9)}
 .mark{display:flex; align-items:center; gap:.7rem}
 .fclogo{height:40px; width:auto; display:block; flex:none; transition:height .55s var(--ease-lux)}
 .site-head.scrolled .fclogo{height:30px}
