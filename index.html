@@ -369,6 +369,20 @@ main{display:block}
 .r2{animation-delay:.1s}.r3{animation-delay:.2s}.r4{animation-delay:.3s}.r5{animation-delay:.4s}
 .fx-reveal{opacity:0; transform:translateY(42px) scale(.985); filter:blur(9px); transition:opacity 1s var(--ease-lux), transform 1.05s var(--ease-lux), filter 1s var(--ease-lux); will-change:opacity,transform,filter}
 .fx-reveal.fx-in{opacity:1; transform:none; filter:blur(0)}
+
+/* ===== bolder reveals ===== */
+/* headlines wipe up out of a clip mask */
+.band h2.fx-reveal, .evt-in h1.fx-reveal{opacity:1; filter:none; clip-path:inset(-4% -6% 110% -6%); transform:translateY(46px);
+  transition:clip-path 1.15s var(--ease-lux), transform 1.15s var(--ease-lux)}
+.band h2.fx-reveal.fx-in, .evt-in h1.fx-reveal.fx-in{clip-path:inset(-22% -6% -22% -6%); transform:none}
+/* image frames wipe open from the bottom + settle scale */
+.city.fx-reveal, .gallery figure.fx-reveal, .photo-trio figure.fx-reveal,
+.exp-grid figure.fx-reveal, .venue-grid figure.fx-reveal{
+  opacity:1; filter:none; clip-path:inset(0 0 100% 0); transform:scale(1.06);
+  transition:clip-path 1.25s var(--ease-lux), transform 1.45s var(--ease-lux)}
+.city.fx-reveal.fx-in, .gallery figure.fx-reveal.fx-in, .photo-trio figure.fx-reveal.fx-in,
+.exp-grid figure.fx-reveal.fx-in, .venue-grid figure.fx-reveal.fx-in{
+  clip-path:inset(0 0 0 0); transform:none}
 /* neutralise any leftover old-motion artefacts (hero word-split, intro curtain, progress bar) */
 #fc-intro, .scroll-progress{display:none !important}
 .hero h1 .w{display:inline !important; transform:none !important; opacity:1 !important}
@@ -475,7 +489,7 @@ main{display:block}
 /* ---------- reduced motion ---------- */
 @media (prefers-reduced-motion:reduce){
   .rise,.court .draw{animation:none; opacity:1; transform:none; stroke-dashoffset:0}
-  .fx-reveal{opacity:1!important; transform:none!important; filter:none!important}
+  .fx-reveal{opacity:1!important; transform:none!important; filter:none!important; clip-path:none!important}
   .hero-aurora .au,.marquee-track{animation:none}
   .hero-particles{display:none}
   .fc-cursor{display:none!important}
@@ -1170,18 +1184,18 @@ main{display:block}
     });
   }
   // full-bleed images: bigger scale headroom -> stronger drift
-  add('.hero-video .vb-img', 0.20, 1.26, false);
-  add('.photo-band img',     0.20, 1.28, false);
-  add('.se-media',           0.20, 1.30, false);
-  add('.img-band img',       0.20, 1.28, false);  // about
-  add('.evt-bg',             0.16, 1.14, false);  // event hero (subpages)
-  add('.vb-img',             0.16, 1.22, false);  // any video-band poster
+  add('.hero-video .vb-img', 0.28, 1.32, false);
+  add('.photo-band img',     0.28, 1.34, false);
+  add('.se-media',           0.30, 1.38, false);
+  add('.img-band img',       0.28, 1.34, false);  // about
+  add('.evt-bg',             0.22, 1.18, false);  // event hero (subpages)
+  add('.vb-img',             0.24, 1.30, false);  // any video-band poster
   // framed images (overflow clipped): gentler so edges never show
-  add('.photo-trio figure img', 0.11, 1.30, true);
-  add('.gallery figure img',    0.11, 1.30, true);
-  add('.exp-grid figure img',   0.11, 1.30, true);
-  add('.venue-grid figure img', 0.10, 1.26, true);
-  add('.city img',              0.09, 1.20, false);
+  add('.photo-trio figure img', 0.16, 1.34, true);
+  add('.gallery figure img',    0.16, 1.34, true);
+  add('.exp-grid figure img',   0.16, 1.34, true);
+  add('.venue-grid figure img', 0.15, 1.30, true);
+  add('.city img',              0.13, 1.26, true);
   // light structural drift (no scale)
   add('.court-frame', 0.10, 0, false);
   add('.hero-aurora', 0.05, 0, false);
