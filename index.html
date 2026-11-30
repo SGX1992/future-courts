@@ -342,6 +342,23 @@ main{display:block}
 .form-note{font-size:.78rem; color:var(--sage-dim); margin:.3rem 0 0; letter-spacing:.01em}
 @media (max-width:560px){ .form-row{grid-template-columns:1fr} }
 
+/* ---------- Part of DDX band ---------- */
+.ddx-band{background:linear-gradient(180deg,var(--court-panel),var(--court))}
+.ddx-inner{display:grid; grid-template-columns:1.35fr .65fr; gap:clamp(2rem,5vw,4.5rem); align-items:center}
+.ddx-band h2{margin-bottom:1.2rem}
+.ddx-band h2 a{color:var(--brass); text-decoration:none; transition:opacity .3s ease}
+.ddx-band h2 a:hover{opacity:.8}
+.ddx-band .section-lede strong{color:var(--chalk); font-weight:600}
+.ddx-band .btn-ghost{margin-top:1.8rem}
+.ddx-mark{display:flex; flex-direction:column; align-items:flex-start; gap:1rem; padding-left:clamp(0px,2vw,2rem); border-left:1px solid var(--court-line)}
+.ddx-logo-lg{width:min(190px,70%); height:auto; filter:brightness(0) invert(1); opacity:.95}
+.ddx-tag{font-family:var(--serif); font-size:1.15rem; color:var(--chalk-dim); margin:0}
+.ddx-x{font-family:var(--sans); font-weight:700; font-size:.72rem; letter-spacing:.16em; text-transform:uppercase; color:var(--label); margin:0}
+@media (max-width:760px){
+  .ddx-inner{grid-template-columns:1fr; gap:2.4rem}
+  .ddx-mark{padding-left:0; border-left:0; border-top:1px solid var(--court-line); padding-top:1.8rem}
+}
+
 /* ---------- footer: neon block ---------- */
 .site-foot{background:var(--brass); color:var(--signal-ink); padding:clamp(3.4rem,7vw,5.6rem) 0 clamp(2rem,4vw,3rem)}
 .foot-inner{display:grid; grid-template-columns:1fr auto; gap:2rem 3rem; align-items:center}
@@ -565,7 +582,7 @@ main{display:block}
     <div class="wrap">
       <p class="eyebrow">The 2027 Tour</p>
       <h2>Six cities, one year.</h2>
-      <p class="section-lede">The club gathers across six cities &mdash; Tokyo, Dubai, Munich, San Diego, Miami and New York &mdash; from February 2027 on, in tennis, padel and pickleball. Each a single, curated day; more cities to follow. Padel also runs as the after-conference court at <a href="https://ddx.global" target="_blank" rel="noopener">DDX</a>, our sister conference.</p>
+      <p class="section-lede">The club gathers across six cities &mdash; Tokyo, Dubai, Munich, San Diego, Miami and New York &mdash; from February 2027 on, in tennis, padel and pickleball. Each a single, curated day; more cities to follow. Padel also runs as the after-conference court at <a href="https://ddx.global" target="_blank" rel="noopener">DDX</a>, the community Future Courts grew from.</p>
       <div class="city-grid">
         <div class="city citylink" data-sport="pickleball"><a class="city-go" href="/tokyo" aria-label="Tokyo Founding Session — view event"></a><span class="city-badge" aria-hidden="true">&rarr;</span><img src="img/tokyo-d56fe7.jpg" alt="Tokyo" style="object-position: center" /><div class="clabel"><div class="cregion">Asia</div><div class="cname">Tokyo</div><span class="cnote">13 Feb 2027 &middot; Pickleball</span></div></div>
         <div class="city" data-sport="tennis"><img src="img/dubai-a28bc5.jpg" alt="Dubai" style="object-position: 46% center" /><div class="clabel"><div class="cregion">Middle East</div><div class="cname">Dubai</div><span class="cnote">21 Mar 2027 &middot; Evening &middot; Tennis</span></div></div>
@@ -573,6 +590,22 @@ main{display:block}
         <div class="city" data-sport="padel"><img src="img/san-diego-9fd985.jpg" alt="San Diego" style="object-position: 40% center" /><div class="clabel"><div class="cregion">USA</div><div class="cname">San Diego</div><span class="cnote">18 Sep 2027 &middot; Padel</span></div></div>
         <div class="city" data-sport="padel"><img src="img/miami-38fe2d.jpg" alt="Miami" style="object-position: 62% center" /><div class="clabel"><div class="cregion">USA</div><div class="cname">Miami</div><span class="cnote">25 Sep 2027 &middot; Padel</span></div></div>
         <div class="city" data-sport="padel"><img src="img/new-york-city-cfe823.jpg" alt="New York City" style="object-position: center" /><div class="clabel"><div class="cregion">USA</div><div class="cname">New York City</div><span class="cnote">TBA &middot; Padel</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band ddx-band" aria-label="Part of DDX">
+    <div class="wrap ddx-inner">
+      <div class="ddx-copy">
+        <p class="eyebrow">Part of DDX</p>
+        <h2>The courtside chapter of <a href="https://ddx.global" target="_blank" rel="noopener">DDX</a>.</h2>
+        <p class="section-lede">Future Courts grew out of DDX &mdash; a global innovation community of <strong>12,000+</strong> founders, operators and thought-leaders across technology, business and society. Padel became the after-conference court; Future Courts is where that room meets again &mdash; off-stage, on court.</p>
+        <a class="btn btn-ghost" href="https://ddx.global" target="_blank" rel="noopener">Explore DDX <span class="arw">&rarr;</span></a>
+      </div>
+      <div class="ddx-mark">
+        <img src="img/ddx-logo.webp" alt="DDX" class="ddx-logo-lg">
+        <p class="ddx-tag">Think. Innovate. Repeat.</p>
+        <p class="ddx-x">DDX &times; Future Courts</p>
       </div>
     </div>
   </section>
